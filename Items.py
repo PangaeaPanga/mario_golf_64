@@ -28,8 +28,8 @@ item_data_table: Dict[str, MG64ItemData] = {
     "Mario's Star - Ring Shot Ticket":    MG64ItemData(BASE_ID + 0x15, ItemClassification.progression),
 
     # Mini Golf Tickets
-    "Luigi's Garden Ticket":  MG64ItemData(BASE_ID + 0x20, ItemClassification.progression),
-    "Peach's Castle Ticket":  MG64ItemData(BASE_ID + 0x21, ItemClassification.progression),
+    # "Luigi's Garden Ticket":  MG64ItemData(BASE_ID + 0x20, ItemClassification.progression),
+    # "Peach's Castle Ticket":  MG64ItemData(BASE_ID + 0x21, ItemClassification.progression),
 
     # Characters
     "Peach":       MG64ItemData(BASE_ID + 0x30, ItemClassification.progression | ItemClassification.useful),

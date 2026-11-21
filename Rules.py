@@ -95,6 +95,38 @@ def rule_k(state: CollectionState, player: int) -> bool:
 def rule_par(state: CollectionState, player: int) -> bool:
     return state.has("Irons", player)
 
+# LIESANITY RULES
+
+# Most lies
+def rule_liesanity_a(state: CollectionState, player: int) -> bool:
+    return (
+        rule_b(state, player)
+    )
+
+# Rock
+def rule_liesanity_b(state: CollectionState, player: int) -> bool:
+    return (
+        rule_liesanity_a(state, player) and (
+        state.has("Koopa Cup Ticket", player)
+        or state.has("Shy Guy International Ticket", player)
+        or state.has("Yoshi Championship Ticket", player)
+        or state.has("Boo Classic Ticket", player)
+        or state.has("Mario Open Ticket", player)
+        or state.has("Shy Guy Desert - Ring Shot Ticket", player)
+        or state.has("Boo Valley - Ring Shot Ticket", player)
+        or state.has("Mario's Star - Ring Shot Ticket", player)
+        )
+    )
+
+# Waste Area
+def rule_liesanity_c(state: CollectionState, player: int) -> bool:
+    return (
+        rule_liesanity_a(state, player) and (
+        state.has("Shy Guy International Ticket", player)
+        or state.has("Shy Guy Desert - Ring Shot Ticket", player)
+        )
+    )
+
 # Per-hole birdie badge rules
 # Format: {tournament_name: {hole_number: rule_fn}}
 
@@ -198,22 +230,38 @@ _RING_SHOT_RULES = {
     "Mario's Star Ring Shot 6 - Princess Peach's Ring":  rule_c,
 }
 
-_CHARACTER_MATCH_RULES = {
-    "Character Match - Plum":        rule_j,
-    "Character Match - Charlie":     rule_j,
-    "Character Match - Peach":       rule_j,
-    "Character Match - Baby Mario":  rule_j,
-    "Character Match - Luigi":       rule_a,
-    "Character Match - Yoshi":       rule_a,
-    "Character Match - Sonny":       rule_a,
-    "Character Match - Maple":       rule_a,
-    "Character Match - Wario":       rule_d,
-    "Character Match - Harry":       rule_d,
-    "Character Match - Mario":       rule_d,
-    "Character Match - Donkey Kong": rule_i,
-    "Character Match - Bowser":      rule_i,
-    "Character Match - Metal Mario": rule_i,
+_LIESANITY_RULES = {
+    "Ball Lie - Tee":           rule_liesanity_a,
+    "Ball Lie - Tee Ground":    rule_liesanity_a,
+    "Ball Lie - Fairway":       rule_liesanity_a,
+    "Ball Lie - Green Edge":    rule_liesanity_a,
+    "Ball Lie - Green":         rule_liesanity_a,
+    "Ball Lie - Semi Rough":    rule_liesanity_a,
+    "Ball Lie - Rough":         rule_liesanity_a,
+    "Ball Lie - Deep Rough":    rule_liesanity_a,
+    "Ball Lie - Bunker":        rule_liesanity_a,
+    "Ball Lie - Rock":          rule_liesanity_b,
+    "Ball Lie - Waste Area":    rule_liesanity_c,
+    "Ball Lie - Water":         rule_liesanity_a,
+    "Ball Lie - Out Of Bounds": rule_liesanity_a,
 }
+
+# _CHARACTER_MATCH_RULES = {
+#     "Character Match - Plum":        rule_j,
+#     "Character Match - Charlie":     rule_j,
+#     "Character Match - Peach":       rule_j,
+#     "Character Match - Baby Mario":  rule_j,
+#     "Character Match - Luigi":       rule_a,
+#     "Character Match - Yoshi":       rule_a,
+#     "Character Match - Sonny":       rule_a,
+#     "Character Match - Maple":       rule_a,
+#     "Character Match - Wario":       rule_d,
+#     "Character Match - Harry":       rule_d,
+#     "Character Match - Mario":       rule_d,
+#     "Character Match - Donkey Kong": rule_i,
+#     "Character Match - Bowser":      rule_i,
+#     "Character Match - Metal Mario": rule_i,
+# }
 
 # Rule application
 
@@ -270,11 +318,14 @@ def _set_region_rules(world) -> None:
     entrance("Menu", "Mario's Star - Ring Shot").access_rule = \
         lambda state: state.has("Mario's Star - Ring Shot Ticket", player)
 
-    entrance("Menu", "Luigi's Garden").access_rule = \
-        lambda state: state.has("Luigi's Garden Ticket", player)
+    # entrance("Menu", "Liesanity").access_rule = \
+    #         lambda state: rule_b(state, player)
 
-    entrance("Menu", "Peach's Castle").access_rule = \
-        lambda state: state.has("Peach's Castle Ticket", player)
+    # entrance("Menu", "Luigi's Garden").access_rule = \
+    #     lambda state: state.has("Luigi's Garden Ticket", player)
+
+    # entrance("Menu", "Peach's Castle").access_rule = \
+    #     lambda state: state.has("Peach's Castle Ticket", player)
 
 def _set_mario_open_rule(world) -> None:
     player  = world.player
@@ -312,8 +363,11 @@ def _set_location_rules(world) -> None:
     for loc_name, rule_fn in _RING_SHOT_RULES.items():
         set_rule(loc_name, rule_fn)
 
-    for loc_name, rule_fn in _CHARACTER_MATCH_RULES.items():
-        set_rule(loc_name, rule_fn)
+    for loc_name, rule_fn in _LIESANITY_RULES.items():
+            set_rule(loc_name, rule_fn)
+
+    # for loc_name, rule_fn in _CHARACTER_MATCH_RULES.items():
+    #     set_rule(loc_name, rule_fn)
 
     for tournament in _BIRDIE_RULES:
         for hole in range(1, 19):

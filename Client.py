@@ -390,6 +390,7 @@ class MarioGolf64Context(SuperContext):
             "holesanity":             int(self.slot_data.get("holesanity",              0)),
             "birdiesanity":           int(self.slot_data.get("birdiesanity",            0)),
             "parsanity":              int(self.slot_data.get("parsanity",               1)),
+            "liesanity":              int(self.slot_data.get("liesanity",               0)),
             "minigolfsanity":         int(self.slot_data.get("minigolfsanity",          0)),
             "versussanity":           int(self.slot_data.get("versussanity",            0)),
             "starting_putter":        int(self.slot_data.get("starting_putter",         1)),

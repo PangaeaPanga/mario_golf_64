@@ -131,6 +131,28 @@ for region, names in _ring_shot_names.items():
         loc_name = f"{course_prefix} Ring Shot {i + 1} - {subtitle}"
         location_data_table[loc_name] = MG64LocationData(region, base + i, "ringshotsanity")
 
+# Liesanity
+_liesanity_names = [
+    "Tee",
+    "Tee Ground",
+    "Fairway",
+    "Green Edge",
+    "Green",
+    "Semi Rough",
+    "Rough",
+    "Deep Rough",
+    "Bunker",
+    "Rock",
+    "Waste Area",
+    "Water",
+    "Out Of Bounds",
+]
+
+for i, name in enumerate(_liesanity_names):
+    base = LOC_BASE + 0x0500
+    loc_name = f"Ball Lie - {name}"
+    location_data_table[loc_name] = MG64LocationData("Menu", base + i, "liesanity")
+
 location_data_table.update(_hole_clear_locs("Toad Tournament",       LOC_BASE + 0x0200))
 location_data_table.update(_hole_clear_locs("Koopa Cup",             LOC_BASE + 0x0220))
 location_data_table.update(_hole_clear_locs("Shy Guy International", LOC_BASE + 0x0240))
@@ -147,18 +169,6 @@ location_data_table.update(_par_locs("Mario Open",            LOC_BASE + 0x03A0)
 
 # location_data_table.update(_mini_golf_locs("Luigi's Garden", LOC_BASE + 0x0400))
 # location_data_table.update(_mini_golf_locs("Peach's Castle", LOC_BASE + 0x0420))
-
-_character_match_names = [
-    "Plum", "Charlie", "Peach", "Baby Mario",
-    "Luigi", "Yoshi", "Sonny", "Maple",
-    "Wario", "Harry", "Mario", "Donkey Kong",
-    "Bowser", "Metal Mario",
-]
-
-for i, character in enumerate(_character_match_names):
-    location_data_table[f"Character Match - {character}"] = MG64LocationData(
-        "Character Match", LOC_BASE + 0x0500 + i, "versussanity"
-    )
 
 # Lookup table for the world class
 

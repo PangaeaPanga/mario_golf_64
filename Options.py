@@ -199,6 +199,16 @@ class Ringshotsanity(Toggle):
     display_name = "Ring Shot Sanity"
     default = 0
 
+class Liesanity(Choice):
+    """Add a location for every ball lie.
+
+    Useful for creating extra locations in Sphere 1."""
+    display_name = "Lie Sanity"
+    option_disabled = 0
+    option_enabled  = 1
+    option_enabled_no_water_or_oob = 2
+    default = 0
+
 class Windsanity(Toggle):
     """Wind speed and direction changes after every shot."""
     display_name = "Wind Sanity"
@@ -316,6 +326,7 @@ mg64_option_groups = [
         Parsanity,
         Holesanity,
         Ringshotsanity,
+        Liesanity,
     ]),
     OptionGroup("Death Link Options", [
         ReceiveDeath,
@@ -359,6 +370,7 @@ class MG64Options(PerGameCommonOptions):
     parsanity: Parsanity
     holesanity: Holesanity
     ringshotsanity: Ringshotsanity
+    liesanity: Liesanity
     # death_link: DeathLink
     receive_death_link: ReceiveDeath
     death_link_on_bad_shot: DeathOnBadShot

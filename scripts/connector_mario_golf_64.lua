@@ -71,6 +71,7 @@ local setting_ringshotsanity          = 0
 local setting_holesanity              = 0
 local setting_birdiesanity            = 0
 local setting_parsanity               = 1
+local setting_liesanity               = 0
 local setting_minigolfsanity          = 0
 local setting_versussanity            = 0
 local setting_starting_putter         = 1  -- 0=short(30ft), 1=middle, 2=long(100ft)
@@ -274,6 +275,34 @@ local CHARACTER_IDS = {
   empty       = 65535,
 }
 
+-- Toad Tournament Hole 18, Boo Classic Hole 6 don't have bunkers
+local LIE_IDS = {
+  [0] = "Out Of Bounds",
+  [1] = "Fairway",
+  [2] = "Rough",
+  [3] = "Bunker",
+  [4] = "Green",
+  [5] = "Water",
+  [6] = "",
+  [7] = "Tee Ground",
+  [8] = "Rock",
+  [9] = "Green Edge",
+  [10] = "Semi Rough",
+  [11] = "",
+  [12] = "Deep Rough",
+  [13] = "",
+  [14] = "Waste Area",
+  [15] = "",
+  [16] = "Bunker",
+  [17] = "Bunker",
+  [18] = "",
+  [19] = "Fairway",
+  [20] = "Fairway",
+  [21] = "Rough",
+  [22] = "Out Of Bounds",
+  [23] = "Tee",
+}
+
 -- UNLOCK BIT HELPERS
 
 local function unlock_bit(word, bit_idx)
@@ -444,7 +473,7 @@ local function set_tournament_course()
   display_required_courses()
 
   -- Display gold trophy score requirement
-  gui.drawText(20, 410, "GOLD TROPHY SCORE REQUIREMENT: -" .. (10 + setting_gold_trophy_difficulty), "Yellow", "Black", 20)
+  gui.drawText(20, 410, "GOLD TROPHY SCORE REQUIREMENT: " .. setting_gold_trophy_difficulty, "Yellow", "Black", 20)
 
   -- Display gold trophy requirements for Mario Open
   if not has_mo() then
@@ -1826,6 +1855,36 @@ local function check_tournament_hole()
   last_action_id = action
 end
 
+local function check_liesanity()
+  local action  = mainmemory.read_u8(RDRAM.action_id)
+  local ball_landing = mainmemory.read_u8(RDRAM.ball_landing)
+  local strokes = mainmemory.read_u8(RDRAM.num_strokes)
+
+  if setting_liesanity == 0 then return end
+
+  -- Tee shot has special check
+  if action == 2 and strokes == 0 and ball_landing == 23 then
+    local liesanity_name = "Ball Lie - " .. LIE_IDS[ball_landing]
+    if not detected_locations[liesanity_name] then
+      detected_locations[liesanity_name] = true
+      print("[MG64] Check complete: " .. liesanity_name)
+    end
+  end
+
+  -- Check the current lie of the ball
+  if action == 10 then
+
+    -- If water/out-of-bounds is not enabled, return
+    if setting_liesanity == 2 and (ball_landing == 0 or ball_landing == 5 or ball_landing == 22) then return end
+
+    local liesanity_name = "Ball Lie - " .. LIE_IDS[ball_landing]
+    if not detected_locations[liesanity_name] then
+      detected_locations[liesanity_name] = true
+      print("[MG64] Check complete: " .. liesanity_name)
+    end
+  end
+end
+
 -- SOCKET COMMUNICATION
 
 local function init_server()
@@ -1873,6 +1932,7 @@ local function receive_from_client()
         if p.settings.holesanity             ~= nil then setting_holesanity             = p.settings.holesanity             end
         if p.settings.birdiesanity           ~= nil then setting_birdiesanity           = p.settings.birdiesanity           end
         if p.settings.parsanity              ~= nil then setting_parsanity              = p.settings.parsanity              end
+        if p.settings.liesanity              ~= nil then setting_liesanity              = p.settings.liesanity              end
         if p.settings.minigolfsanity         ~= nil then setting_minigolfsanity         = p.settings.minigolfsanity         end
         if p.settings.versussanity           ~= nil then setting_versussanity           = p.settings.versussanity           end
         if p.settings.starting_putter        ~= nil then setting_starting_putter        = p.settings.starting_putter        end
@@ -1994,6 +2054,7 @@ while true do
   check_death_out()
   check_birdie_badges()
   check_trophies()
+  check_liesanity()
   --gui.drawText(255, 320, num_gold_trophies, "Red", "Black", 25)
   --gui.drawText(255, 340, ringshot_hole, "Red", "Black", 25)
 

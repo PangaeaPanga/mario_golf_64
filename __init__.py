@@ -257,6 +257,7 @@ class MG64World(World):
             self.options.holesanity.value = slot_data["holesanity"]
             self.options.birdiesanity.value = slot_data["birdiesanity"]
             self.options.parsanity.value = slot_data["parsanity"]
+            self.options.liesanity.value = slot_data["liesanity"]
             self.options.minigolfsanity.value = slot_data["minigolfsanity"]
             self.options.versussanity.value = slot_data["versussanity"]
             self.options.wind_difficulty.value = slot_data["wind_difficulty"]
@@ -277,6 +278,24 @@ class MG64World(World):
             self.multiworld.push_precollected(self.create_item("Toad Highlands - Ring Shot Ticket"))
 
         self.set_tournament_logic(self.options.limit_tournament_logic.value)
+
+        # Liesanity
+        if self.options.liesanity.value == 2:
+
+            # Remove locations from the pool
+            current_player_locations = location_data_table.copy()
+            liesanity_remove_locations = [
+                "Ball Lie - Water",
+                "Ball Lie - Out Of Bounds"
+            ]
+
+            for loc_name, loc_data in list(current_player_locations.items()):
+                for i, val in enumerate(liesanity_remove_locations):
+                    if liesanity_remove_locations[i] in loc_name:
+                        current_player_locations.pop(loc_name)
+
+            # Associate the correct locations (needed if more than one Mario Golf YAML is in the same seed)
+            player_location_map[self.player] = current_player_locations
 
         # Starting tournament ticket
         global starting_ticket
@@ -557,6 +576,7 @@ class MG64World(World):
             "holesanity":             self.options.holesanity.value,
             "birdiesanity":           self.options.birdiesanity.value,
             "parsanity":              self.options.parsanity.value,
+            "liesanity":              self.options.liesanity.value,
             "minigolfsanity":         self.options.minigolfsanity.value,
             "versussanity":           self.options.versussanity.value,
             "wind_difficulty":        self.options.wind_difficulty.value,

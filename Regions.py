@@ -19,9 +19,10 @@ region_data_table: Dict[str, MG64RegionData] = {
         "Yoshi's Island - Ring Shot",
         "Boo Valley - Ring Shot",
         "Mario's Star - Ring Shot",
-        "Luigi's Garden",
-        "Peach's Castle",
-        "Character Match",
+        # "Liesanity",
+        # "Luigi's Garden",
+        # "Peach's Castle",
+        # "Character Match",
         "Trophy Victory",
     ]),
 
@@ -39,9 +40,11 @@ region_data_table: Dict[str, MG64RegionData] = {
     "Boo Valley - Ring Shot":     MG64RegionData(),
     "Mario's Star - Ring Shot":   MG64RegionData(),
 
-    "Luigi's Garden": MG64RegionData(),
-    "Peach's Castle": MG64RegionData(),
+    # "Liesanity": MG64RegionData(),
 
-    "Character Match": MG64RegionData(),
+    # "Luigi's Garden": MG64RegionData(),
+    # "Peach's Castle": MG64RegionData(),
+    # "Character Match": MG64RegionData(),
+
     "Trophy Victory": MG64RegionData(),
 }
