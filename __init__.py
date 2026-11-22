@@ -285,7 +285,7 @@ class MG64World(World):
             # Remove locations from the pool
             current_player_locations = location_data_table.copy()
             liesanity_remove_locations = [
-                "Ball Lie - Water",
+                "Ball Lie - Water Hazard",
                 "Ball Lie - Out Of Bounds"
             ]
 

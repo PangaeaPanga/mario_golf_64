@@ -242,7 +242,7 @@ _LIESANITY_RULES = {
     "Ball Lie - Bunker":        rule_liesanity_a,
     "Ball Lie - Rock":          rule_liesanity_b,
     "Ball Lie - Waste Area":    rule_liesanity_c,
-    "Ball Lie - Water":         rule_liesanity_a,
+    "Ball Lie - Water Hazard":  rule_liesanity_a,
     "Ball Lie - Out Of Bounds": rule_liesanity_a,
 }
 

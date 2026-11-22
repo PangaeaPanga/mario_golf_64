@@ -144,7 +144,7 @@ _liesanity_names = [
     "Bunker",
     "Rock",
     "Waste Area",
-    "Water",
+    "Water Hazard",
     "Out Of Bounds",
 ]
 
