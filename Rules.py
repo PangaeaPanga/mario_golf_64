@@ -127,6 +127,21 @@ def rule_liesanity_c(state: CollectionState, player: int) -> bool:
         )
     )
 
+# Water/Deep Rough
+def rule_liesanity_d(state: CollectionState, player: int) -> bool:
+    return (
+            rule_liesanity_a(state, player) and (
+            state.has("Toad Tournament Ticket", player)
+            or state.has("Koopa Cup Ticket", player)
+            or state.has("Yoshi Championship Ticket", player)
+            or state.has("Mario Open Ticket", player)
+            or state.has("Toad Highlands - Ring Shot Ticket", player)
+            or state.has("Koopa Park - Ring Shot Ticket", player)
+            or state.has("Yoshi's Island - Ring Shot Ticket", player)
+            or state.has("Mario's Star - Ring Shot Ticket", player)
+            )
+    )
+
 # Per-hole birdie badge rules
 # Format: {tournament_name: {hole_number: rule_fn}}
 
@@ -238,11 +253,11 @@ _LIESANITY_RULES = {
     "Ball Lie - Green":         rule_liesanity_a,
     "Ball Lie - Semi Rough":    rule_liesanity_a,
     "Ball Lie - Rough":         rule_liesanity_a,
-    "Ball Lie - Deep Rough":    rule_liesanity_a,
+    "Ball Lie - Deep Rough":    rule_liesanity_d,
     "Ball Lie - Bunker":        rule_liesanity_a,
     "Ball Lie - Rock":          rule_liesanity_b,
     "Ball Lie - Waste Area":    rule_liesanity_c,
-    "Ball Lie - Water Hazard":  rule_liesanity_a,
+    "Ball Lie - Water Hazard":  rule_liesanity_d,
     "Ball Lie - Out Of Bounds": rule_liesanity_a,
 }
 
