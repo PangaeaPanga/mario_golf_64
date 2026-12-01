@@ -117,8 +117,50 @@ class MG64World(World):
 
             # Since this returns a list with only 1 item, we need to get the trap name this way (I think)
             return selected_trap[0]
+    
+    def write_spoiler_header(self, spoiler_handle: TextIO) -> None:
+        spoiler_handle.write("Starting tournament:             " + str(player_ticket_map.get(self.player)).replace(' Ticket', '\n'))
+        if player_logic_map.get(self.player):
+            spoiler_handle.write("Tournaments in logic:            " + ', '.join(player_logic_map.get(self.player)) + '\n')
 
-    def set_tournament_logic(self, logic_option) -> None:
+    # Early generation
+
+    def generate_early(self) -> None:
+        # Universal Tracker support
+        re_gen_passthrough = getattr(self.multiworld, "re_gen_passthrough", {})
+        if re_gen_passthrough and self.game in re_gen_passthrough:
+            slot_data: dict[str, Any] = self.multiworld.re_gen_passthrough[self.game]
+            self.options.goal.value = slot_data["goal"]
+            self.options.starting_putter.value = slot_data["starting_putter"]
+            self.options.trophy_amount.value = slot_data["trophy_amount"]
+            self.options.trophy_count.value = slot_data["trophy_count"]
+            self.options.gold_trophy_shuffle.value = slot_data["gold_trophy_shuffle"]
+            self.options.ringshotsanity.value = slot_data["ringshotsanity"]
+            self.options.holesanity.value = slot_data["holesanity"]
+            self.options.birdiesanity.value = slot_data["birdiesanity"]
+            self.options.parsanity.value = slot_data["parsanity"]
+            self.options.liesanity.value = slot_data["liesanity"]
+            self.options.minigolfsanity.value = slot_data["minigolfsanity"]
+            self.options.versussanity.value = slot_data["versussanity"]
+            self.options.wind_difficulty.value = slot_data["wind_difficulty"]
+            self.options.windsanity.value = slot_data["windsanity"]
+            self.options.pinsanity.value = slot_data["pinsanity"]
+            self.options.gold_trophy_difficulty.value = slot_data["gold_trophy_difficulty"]
+
+        # Check to see if a valid amount of gold trophies is set
+        if self.options.trophy_count.value == 0 and self.options.goal == 1:
+            raise OptionError("trophy_amount must be greater than 0 for gold_trophy goal. Please fix your YAML.")
+        
+        self.multiworld.push_precollected(self.create_item("Peach"))
+        self.multiworld.push_precollected(self.create_item("Irons"))
+
+        # Starting ringshot ticket
+        # TODO either change logic so any ringshot ticket can be used, or not start with a ringshot ticket
+        if self.options.ringshotsanity:
+            self.multiworld.push_precollected(self.create_item("Toad Highlands - Ring Shot Ticket"))
+
+        # Set tournament logic
+        logic_option = self.options.limit_tournament_logic.value
         tournament_locations = [
             "Toad Tournament",
             "Koopa Cup",
@@ -157,7 +199,7 @@ class MG64World(World):
         # Create a copy of the location data table for each player
         current_player_locations = location_data_table.copy()
 
-         # Remove omitted tournaments from the pool (weight is set to 0). Only for disabled and required_courses_only tournament logic
+        # Remove omitted tournaments from the pool (weight is set to 0). Only for disabled and required_courses_only tournament logic
         if logic_option != 1:
             for course, weight in tournament_weights.items():
                 if weight == 0:
@@ -232,58 +274,10 @@ class MG64World(World):
         elif self.options.early_short_putter.value == 2:
             self.multiworld.local_early_items[self.player]["Short Putter"] = 1
 
-        # Associate the correct locations and trophies for each player (needed if more than one Mario Golf YAML is in the same seed)
-        player_location_map[self.player] = current_player_locations
-        player_trophy_map[self.player] = trophies_in_pool
-    
-    def write_spoiler_header(self, spoiler_handle: TextIO) -> None:
-        spoiler_handle.write("Starting tournament:             " + str(player_ticket_map.get(self.player)).replace(' Ticket', '\n'))
-        if player_logic_map.get(self.player):
-            spoiler_handle.write("Tournaments in logic:            " + ', '.join(player_logic_map.get(self.player)) + '\n')
-
-    # Early generation
-
-    def generate_early(self) -> None:
-        # Universal Tracker support
-        re_gen_passthrough = getattr(self.multiworld, "re_gen_passthrough", {})
-        if re_gen_passthrough and self.game in re_gen_passthrough:
-            slot_data: dict[str, Any] = self.multiworld.re_gen_passthrough[self.game]
-            self.options.goal.value = slot_data["goal"]
-            self.options.starting_putter.value = slot_data["starting_putter"]
-            self.options.trophy_amount.value = slot_data["trophy_amount"]
-            self.options.trophy_count.value = slot_data["trophy_count"]
-            self.options.gold_trophy_shuffle.value = slot_data["gold_trophy_shuffle"]
-            self.options.ringshotsanity.value = slot_data["ringshotsanity"]
-            self.options.holesanity.value = slot_data["holesanity"]
-            self.options.birdiesanity.value = slot_data["birdiesanity"]
-            self.options.parsanity.value = slot_data["parsanity"]
-            self.options.liesanity.value = slot_data["liesanity"]
-            self.options.minigolfsanity.value = slot_data["minigolfsanity"]
-            self.options.versussanity.value = slot_data["versussanity"]
-            self.options.wind_difficulty.value = slot_data["wind_difficulty"]
-            self.options.windsanity.value = slot_data["windsanity"]
-            self.options.pinsanity.value = slot_data["pinsanity"]
-            self.options.gold_trophy_difficulty.value = slot_data["gold_trophy_difficulty"]
-
-        # Check to see if a valid amount of gold trophies is set
-        if self.options.trophy_count.value == 0 and self.options.goal == 1:
-            raise OptionError("trophy_amount must be greater than 0 for gold_trophy goal. Please fix your YAML.")
-        
-        self.multiworld.push_precollected(self.create_item("Peach"))
-        self.multiworld.push_precollected(self.create_item("Irons"))
-
-        # Starting ringshot ticket
-        # TODO either change logic so any ringshot ticket can be used, or not start with a ringshot ticket
-        if self.options.ringshotsanity:
-            self.multiworld.push_precollected(self.create_item("Toad Highlands - Ring Shot Ticket"))
-
-        self.set_tournament_logic(self.options.limit_tournament_logic.value)
-
         # Liesanity
         if self.options.liesanity.value == 2:
 
             # Remove locations from the pool
-            current_player_locations = location_data_table.copy()
             liesanity_remove_locations = [
                 "Ball Lie - Water Hazard",
                 "Ball Lie - Out Of Bounds"
@@ -294,8 +288,9 @@ class MG64World(World):
                     if liesanity_remove_locations[i] in loc_name:
                         current_player_locations.pop(loc_name)
 
-            # Associate the correct locations (needed if more than one Mario Golf YAML is in the same seed)
-            player_location_map[self.player] = current_player_locations
+        # Associate the correct locations and trophies for each player (needed if more than one Mario Golf YAML is in the same seed)
+        player_location_map[self.player] = current_player_locations
+        player_trophy_map[self.player] = trophies_in_pool
 
         # Starting tournament ticket
         global starting_ticket
@@ -381,9 +376,9 @@ class MG64World(World):
         # The Victory item is what triggers goal completion when collected.
 
         # Get the locations in the pool for the current player
-        current_player_locations = player_location_map.get(self.player)
+        player_locations = player_location_map.get(self.player)
 
-        for loc_name, loc_data in list(current_player_locations.items()):
+        for loc_name, loc_data in list(player_locations.items()):
             if not self._location_active(loc_data):
                 continue
 
