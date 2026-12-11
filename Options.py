@@ -182,7 +182,16 @@ class Birdiesanity(Toggle):
     display_name = "Birdie Sanity"
     default = 0
 
-class Parsanity(Toggle):
+class BirdiesanityPercentage(Range):
+    """Percentage of required birdies (floored). Once this threshold is met, the remaining birdiesanity locations are automatically sent.
+    
+    This setting only works if birdiesanity is enabled."""
+    display_name = "Required Birdie Badge Percentage"
+    range_start = 1
+    range_end = 100
+    default = 100
+
+class Parsanity(Range):
     """Add a location for achieving par on every tournament hole."""
     display_name = "Par Sanity"
     default = 1
@@ -323,6 +332,7 @@ mg64_option_groups = [
     ]),
     OptionGroup("Location Options", [
         Birdiesanity,
+        BirdiesanityPercentage,
         Parsanity,
         Holesanity,
         Ringshotsanity,
@@ -367,6 +377,7 @@ class MG64Options(PerGameCommonOptions):
     early_short_putter: EarlyShortPutter
     extra_items: ExtraItems
     birdiesanity: Birdiesanity
+    birdiesanity_percentage: BirdiesanityPercentage
     parsanity: Parsanity
     holesanity: Holesanity
     ringshotsanity: Ringshotsanity

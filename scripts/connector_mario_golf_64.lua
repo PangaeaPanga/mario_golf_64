@@ -70,6 +70,8 @@ local courses_word = 0
 local setting_ringshotsanity          = 0
 local setting_holesanity              = 0
 local setting_birdiesanity            = 0
+local setting_birdiesanity_total      = 0
+local setting_birdiesanity_percentage = 100
 local setting_parsanity               = 1
 local setting_liesanity               = 0
 local setting_minigolfsanity          = 0
@@ -1641,6 +1643,8 @@ end
 -- TOURNAMENT HOLE / BIRDIE / TROPHY DETECTION
 
 local BIRDIE_BADGE_BASE = 0x1301a4
+local num_birdies = 0
+local can_send_birdies = false
 
 local last_action_id    = 0
 local last_hole_checked = -1
@@ -1801,14 +1805,24 @@ local function check_birdie_badges()
       local tourney = TOURNAMENT_NAMES[ci]
       for hi = 1, 18 do
         local idx = ci * 18 + (hi - 1) + 1  -- +1 for Lua 1-based array
-        if badge_block[idx] == 1 then
+        if badge_block[idx] == 1 or can_send_birdies then
           local birdie_name = tourney .. " - Birdie Badge " .. hi
           if not detected_locations[birdie_name] then
+            num_birdies = num_birdies + 1
             detected_locations[birdie_name] = true
-            print("[MG64] Check complete: " .. birdie_name)
+            if not can_send_birdies then
+              print("[MG64] Check complete: " .. birdie_name)
+            end
           end
         end
       end
+    end
+
+    -- Check to see if percentage of birdie badges threshold is met
+    num_required_birdies = math.floor(setting_birdiesanity_total * (setting_birdiesanity_percentage / 100))
+    if num_birdies >= num_required_birdies and not can_send_birdies then
+      can_send_birdies = true
+      print("[MG64] Birdie Badge percentage threshold met. Sending the remaining Birdie Badge locations now.")
     end
   end
 end
@@ -1928,26 +1942,28 @@ local function receive_from_client()
       if p.trap ~= nil and p.trap ~= "" then apply_trap(p.trap) end
       if p.death_in ~= nil and p.death_in == 1 then trigger_death_in() end
       if p.settings ~= nil then
-        if p.settings.ringshotsanity         ~= nil then setting_ringshotsanity         = p.settings.ringshotsanity         end
-        if p.settings.holesanity             ~= nil then setting_holesanity             = p.settings.holesanity             end
-        if p.settings.birdiesanity           ~= nil then setting_birdiesanity           = p.settings.birdiesanity           end
-        if p.settings.parsanity              ~= nil then setting_parsanity              = p.settings.parsanity              end
-        if p.settings.liesanity              ~= nil then setting_liesanity              = p.settings.liesanity              end
-        if p.settings.minigolfsanity         ~= nil then setting_minigolfsanity         = p.settings.minigolfsanity         end
-        if p.settings.versussanity           ~= nil then setting_versussanity           = p.settings.versussanity           end
-        if p.settings.starting_putter        ~= nil then setting_starting_putter        = p.settings.starting_putter        end
-        if p.settings.trophy_amount          ~= nil then setting_trophy_amount          = p.settings.trophy_amount          end
-        if p.settings.trophy_count           ~= nil then setting_trophy_count           = p.settings.trophy_count           end
-        if p.settings.wind_difficulty        ~= nil then setting_wind_difficulty        = p.settings.wind_difficulty        end
-        if p.settings.windsanity             ~= nil then setting_windsanity             = p.settings.windsanity             end
-        if p.settings.pinsanity              ~= nil then setting_pinsanity              = p.settings.pinsanity              end
-        if p.settings.gold_trophy_difficulty ~= nil then setting_gold_trophy_difficulty = p.settings.gold_trophy_difficulty end
-        if p.settings.num_gold_trophies      ~= nil then num_gold_trophies              = p.settings.num_gold_trophies      end
-        if p.settings.required_courses       ~= nil then required_courses               = p.settings.required_courses       end
-        if p.settings.death_link             ~= nil then death_link_enabled             = (p.settings.death_link == 1)      end
-        if p.settings.receive_death_link     ~= nil then receive_death_link             = p.settings.receive_death_link     end
-        if p.settings.death_link_on_bad_shot ~= nil then death_link_on_bad_shot         = p.settings.death_link_on_bad_shot end
-        if p.settings.death_link_on_bogey    ~= nil then death_link_on_bogey            = p.settings.death_link_on_bogey    end
+        if p.settings.ringshotsanity          ~= nil then setting_ringshotsanity          = p.settings.ringshotsanity          end
+        if p.settings.holesanity              ~= nil then setting_holesanity              = p.settings.holesanity              end
+        if p.settings.birdiesanity            ~= nil then setting_birdiesanity            = p.settings.birdiesanity            end
+        if p.settings.birdiesanity_total      ~= nil then setting_birdiesanity_total      = p.settings.birdiesanity_total      end
+        if p.settings.birdiesanity_percentage ~= nil then setting_birdiesanity_percentage = p.settings.birdiesanity_percentage end
+        if p.settings.parsanity               ~= nil then setting_parsanity               = p.settings.parsanity               end
+        if p.settings.liesanity               ~= nil then setting_liesanity               = p.settings.liesanity               end
+        if p.settings.minigolfsanity          ~= nil then setting_minigolfsanity          = p.settings.minigolfsanity          end
+        if p.settings.versussanity            ~= nil then setting_versussanity            = p.settings.versussanity            end
+        if p.settings.starting_putter         ~= nil then setting_starting_putter         = p.settings.starting_putter         end
+        if p.settings.trophy_amount           ~= nil then setting_trophy_amount           = p.settings.trophy_amount           end
+        if p.settings.trophy_count            ~= nil then setting_trophy_count            = p.settings.trophy_count            end
+        if p.settings.wind_difficulty         ~= nil then setting_wind_difficulty         = p.settings.wind_difficulty         end
+        if p.settings.windsanity              ~= nil then setting_windsanity              = p.settings.windsanity              end
+        if p.settings.pinsanity               ~= nil then setting_pinsanity               = p.settings.pinsanity               end
+        if p.settings.gold_trophy_difficulty  ~= nil then setting_gold_trophy_difficulty  = p.settings.gold_trophy_difficulty  end
+        if p.settings.num_gold_trophies       ~= nil then num_gold_trophies               = p.settings.num_gold_trophies       end
+        if p.settings.required_courses        ~= nil then required_courses                = p.settings.required_courses        end
+        if p.settings.death_link              ~= nil then death_link_enabled              = (p.settings.death_link == 1)       end
+        if p.settings.receive_death_link      ~= nil then receive_death_link              = p.settings.receive_death_link      end
+        if p.settings.death_link_on_bad_shot  ~= nil then death_link_on_bad_shot          = p.settings.death_link_on_bad_shot  end
+        if p.settings.death_link_on_bogey     ~= nil then death_link_on_bogey             = p.settings.death_link_on_bogey     end
       end
       apply_unlocks_to_sram()
     end

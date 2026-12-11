@@ -138,6 +138,7 @@ class MG64World(World):
             self.options.ringshotsanity.value = slot_data["ringshotsanity"]
             self.options.holesanity.value = slot_data["holesanity"]
             self.options.birdiesanity.value = slot_data["birdiesanity"]
+            self.options.birdiesanity_percentage.value = slot_data["birdiesanity_percentage"]
             self.options.parsanity.value = slot_data["parsanity"]
             self.options.liesanity.value = slot_data["liesanity"]
             self.options.minigolfsanity.value = slot_data["minigolfsanity"]
@@ -287,6 +288,16 @@ class MG64World(World):
                 for i, val in enumerate(liesanity_remove_locations):
                     if liesanity_remove_locations[i] in loc_name:
                         current_player_locations.pop(loc_name)
+
+        # Calculate Birdiesanity required percentage
+        global total_birdies
+        total_birdies = 0
+
+        if self.options.birdiesanity.value == 1:
+            for loc_name, loc_data in list(current_player_locations.items()):
+                if "Birdie Badge" in loc_name:
+                    total_birdies = total_birdies + 1
+            print(total_birdies)
 
         # Associate the correct locations and trophies for each player (needed if more than one Mario Golf YAML is in the same seed)
         player_location_map[self.player] = current_player_locations
@@ -562,27 +573,29 @@ class MG64World(World):
             death_link = 0
 
         return {
-            "goal":                   self.options.goal.value,
-            "starting_putter":        self.options.starting_putter.value,
-            "trophy_amount":          self.options.trophy_amount.value,
-            "trophy_count":           self.options.trophy_count.value,
-            "gold_trophy_shuffle":    self.options.gold_trophy_shuffle.value,
-            "ringshotsanity":         self.options.ringshotsanity.value,
-            "holesanity":             self.options.holesanity.value,
-            "birdiesanity":           self.options.birdiesanity.value,
-            "parsanity":              self.options.parsanity.value,
-            "liesanity":              self.options.liesanity.value,
-            "minigolfsanity":         self.options.minigolfsanity.value,
-            "versussanity":           self.options.versussanity.value,
-            "wind_difficulty":        self.options.wind_difficulty.value,
-            "windsanity":             self.options.windsanity.value,
-            "pinsanity":              self.options.pinsanity.value,
-            "gold_trophy_difficulty": self.options.gold_trophy_difficulty.value,
-            "required_courses":       required_courses,
-            "starting_ticket":        starting_ticket,
-            "death_link":             death_link, # self.options.death_link.value,
-            "receive_death_link":     self.options.receive_death_link.value,
-            "death_link_on_bad_shot": self.options.death_link_on_bad_shot.value,
-            "death_link_on_bogey":    self.options.death_link_on_bogey.value,
-            "seed":                   str(self.multiworld.seed_name),
+            "goal":                    self.options.goal.value,
+            "starting_putter":         self.options.starting_putter.value,
+            "trophy_amount":           self.options.trophy_amount.value,
+            "trophy_count":            self.options.trophy_count.value,
+            "gold_trophy_shuffle":     self.options.gold_trophy_shuffle.value,
+            "ringshotsanity":          self.options.ringshotsanity.value,
+            "holesanity":              self.options.holesanity.value,
+            "birdiesanity":            self.options.birdiesanity.value,
+            "birdiesanity_total":      total_birdies,
+            "birdiesanity_percentage": self.options.birdiesanity_percentage.value,
+            "parsanity":               self.options.parsanity.value,
+            "liesanity":               self.options.liesanity.value,
+            "minigolfsanity":          self.options.minigolfsanity.value,
+            "versussanity":            self.options.versussanity.value,
+            "wind_difficulty":         self.options.wind_difficulty.value,
+            "windsanity":              self.options.windsanity.value,
+            "pinsanity":               self.options.pinsanity.value,
+            "gold_trophy_difficulty":  self.options.gold_trophy_difficulty.value,
+            "required_courses":        required_courses,
+            "starting_ticket":         starting_ticket,
+            "death_link":              death_link, # self.options.death_link.value,
+            "receive_death_link":      self.options.receive_death_link.value,
+            "death_link_on_bad_shot":  self.options.death_link_on_bad_shot.value,
+            "death_link_on_bogey":     self.options.death_link_on_bogey.value,
+            "seed":                    str(self.multiworld.seed_name),
         }
