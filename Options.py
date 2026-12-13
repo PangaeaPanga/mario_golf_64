@@ -191,7 +191,7 @@ class BirdiesanityPercentage(Range):
     range_end = 100
     default = 100
 
-class Parsanity(Range):
+class Parsanity(Toggle):
     """Add a location for achieving par on every tournament hole."""
     display_name = "Par Sanity"
     default = 1
