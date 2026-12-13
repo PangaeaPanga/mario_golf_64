@@ -1699,6 +1699,38 @@ local function mark_detected(name)
         print("[MG64] Check complete: " .. implied_name)
       end
     end
+
+    -- Gold trophy sends all hole-specific checks for that tournament
+    if string.find(name, "Gold Trophy") ~= nil then
+      local course = mainmemory.read_u8(RDRAM.course_select)
+      local tourney = TOURNAMENT_NAMES[course]
+
+      for hi = 1, 18 do
+        -- Birdiesanity
+        if setting_birdiesanity == 1 then
+          local birdie_name = tourney .. " - Birdie Badge " .. hi
+          if not detected_locations[birdie_name] then
+            detected_locations[birdie_name] = true
+          end
+        end
+
+        -- Parsanity
+        if setting_parsanity == 1 then
+          local par_name = tourney .. " - Hole " .. hi .. " Par"
+          if not detected_locations[par_name] then
+            detected_locations[par_name] = true
+          end
+        end
+
+        -- Holesanity
+        if setting_holesanity == 1 then
+          local hole_clear_name = tourney .. " - Hole " .. hi .. " Clear"
+          if not detected_locations[hole_clear_name] then
+            detected_locations[hole_clear_name] = true
+          end
+        end
+      end
+    end
   end
 end
 

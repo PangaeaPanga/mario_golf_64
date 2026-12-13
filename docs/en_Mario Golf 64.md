@@ -60,7 +60,7 @@ This logic starts to become fuzzier when you include wind (i.e. what happens if 
 The logic for trophy scoring is a bit different than how it is displayed in-game. Even if the game tells you that you got a certain trophy, these are the actual thresholds for each tournament:
 - Bronze trophies require **+9** or better
 - Silver trophies require **even par** or better
-- Gold trophies require anywhere from **-1 to -30**. The exact requirement is set in the YAML under **gold_trophy_difficulty** (default setting is -4)
+- Gold trophies require anywhere from **-1 to -30**. The exact requirement is set in the YAML under **gold_trophy_difficulty** (default setting is -4). Getting a gold trophy will also automatically send all hole-related checks for that specific tournament (Birdiesanity, Parsanity, and Holesanity)
 
 Some of the logic for a few of the checks have special logic, outside of "can you reach this distance with these clubs":
 - Both `Mario's Star Ring Shot 1 - Bloober Calamari Rings` and `Yoshi's Island Ring Shot 1 - Doughnut Hole` require approach shot because those greens are tiny
