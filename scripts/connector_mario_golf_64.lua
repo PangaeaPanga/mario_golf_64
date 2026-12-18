@@ -745,7 +745,7 @@ end
 
 local function process_hurricane_trap()
   if not _hurricane_active then return end
-  if is_in_game() then
+  if is_playing() then
     mainmemory.write_u16_be(RDRAM.wind_direction, math.random(0, 65535))
     mainmemory.write_u32_be(RDRAM.wind_speed, 1048575)
     _hurricane_active = false
