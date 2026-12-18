@@ -67,6 +67,7 @@ local has_connected = false
 
 local unlocks_word = 0
 local courses_word = 0
+local setting_goal                    = 0
 local setting_ringshotsanity          = 0
 local setting_holesanity              = 0
 local setting_birdiesanity            = 0
@@ -480,8 +481,10 @@ local function set_tournament_course()
   -- Display gold trophy requirements for Mario Open
   if not has_mo() then
     grammar = "IES"
+    goal = "MARIO OPEN"
+    if setting_goal == 1 then goal = "GOAL" end
     if setting_trophy_count - num_gold_trophies == 1 then grammar = "Y" end
-    gui.drawText(20, 430, "MARIO OPEN NEEDS " .. (setting_trophy_count - num_gold_trophies) .. " MORE GOLD TROPH" .. grammar, "Yellow", "Black", 20)
+    gui.drawText(20, 430, goal .. " NEEDS " .. (setting_trophy_count - num_gold_trophies) .. " MORE GOLD TROPH" .. grammar, "Yellow", "Black", 20)
   end
 
   local anim = mainmemory.read_u16_be(RDRAM.course_select_animation)
@@ -1974,6 +1977,7 @@ local function receive_from_client()
       if p.trap ~= nil and p.trap ~= "" then apply_trap(p.trap) end
       if p.death_in ~= nil and p.death_in == 1 then trigger_death_in() end
       if p.settings ~= nil then
+        if p.settings.goal                    ~= nil then setting_goal                    = p.settings.goal                    end
         if p.settings.ringshotsanity          ~= nil then setting_ringshotsanity          = p.settings.ringshotsanity          end
         if p.settings.holesanity              ~= nil then setting_holesanity              = p.settings.holesanity              end
         if p.settings.birdiesanity            ~= nil then setting_birdiesanity            = p.settings.birdiesanity            end

@@ -386,6 +386,7 @@ class MarioGolf64Context(SuperContext):
             str(self.slot_data.get("starting_putter", "middle_putter")).lower(), 0)
         
         settings = {
+            "goal":                    int(self.slot_data.get("goal",                      0)),
             "ringshotsanity":          int(self.slot_data.get("ringshotsanity",            0)),
             "holesanity":              int(self.slot_data.get("holesanity",                0)),
             "birdiesanity":            int(self.slot_data.get("birdiesanity",              0)),
