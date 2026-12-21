@@ -1693,20 +1693,12 @@ local function mark_detected(name)
   if not detected_locations[name] then
     detected_locations[name] = true
     print("[MG64] Check complete: " .. name)
-  end
-  local implied = TROPHY_IMPLIES[name]
-  if implied then
-    for _, implied_name in ipairs(implied) do
-      if not detected_locations[implied_name] then
-        detected_locations[implied_name] = true
-        print("[MG64] Check complete: " .. implied_name)
-      end
-    end
 
     -- Gold trophy sends all hole-specific checks for that tournament
     if string.find(name, "Gold Trophy") ~= nil then
-      local course = mainmemory.read_u8(RDRAM.course_select)
-      local tourney = TOURNAMENT_NAMES[course]
+
+      -- Match the actual string rather than using RAM values
+      tourney = string.match(name, "(.-)%s*%- Gold Trophy")
 
       for hi = 1, 18 do
         -- Birdiesanity
@@ -1714,6 +1706,7 @@ local function mark_detected(name)
           local birdie_name = tourney .. " - Birdie Badge " .. hi
           if not detected_locations[birdie_name] then
             detected_locations[birdie_name] = true
+            print("[MG64] Check complete: " .. birdie_name)
           end
         end
 
@@ -1722,6 +1715,7 @@ local function mark_detected(name)
           local par_name = tourney .. " - Hole " .. hi .. " Par"
           if not detected_locations[par_name] then
             detected_locations[par_name] = true
+            print("[MG64] Check complete: " .. par_name)
           end
         end
 
@@ -1730,8 +1724,19 @@ local function mark_detected(name)
           local hole_clear_name = tourney .. " - Hole " .. hi .. " Clear"
           if not detected_locations[hole_clear_name] then
             detected_locations[hole_clear_name] = true
+            print("[MG64] Check complete: " .. hole_clear_name)
           end
         end
+      end
+    end
+  end
+
+  local implied = TROPHY_IMPLIES[name]
+  if implied then
+    for _, implied_name in ipairs(implied) do
+      if not detected_locations[implied_name] then
+        detected_locations[implied_name] = true
+        print("[MG64] Check complete: " .. implied_name)
       end
     end
   end
